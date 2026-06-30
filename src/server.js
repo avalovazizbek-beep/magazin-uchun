@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const cron = require('node-cron');
+const path = require('path');
 const db = require('./config/database');
 
 const app = express();
@@ -18,6 +19,13 @@ app.use('/api/sales', require('./routes/sales'));
 app.use('/api/stats', require('./routes/stats'));
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok', time: new Date() }));
+
+// Frontend static files
+const publicDir = path.join(__dirname, '../public');
+app.use(express.static(publicDir));
+app.get('*', (req, res) => {
+  res.sendFile(path.join(publicDir, 'index.html'));
+});
 
 // Global error handler
 app.use((err, req, res, next) => {
