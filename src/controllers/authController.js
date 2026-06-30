@@ -55,6 +55,12 @@ async function ownerPasswordLogin(req, res, next) {
       });
     }
 
+    // Web platformada PIN talab qilinmaydi — parol yetarli
+    if (req.body.platform === 'web') {
+      const token = sign({ id: owner.id, username, role: 'owner' }, process.env.JWT_EXPIRES_IN || '7d');
+      return res.json({ token, role: 'owner', username, store_name: owner.store_name, expires_at: owner.license_expires_at });
+    }
+
     // Birinchi kirish - PIN o'rnatish kerak
     if (owner.is_first_login) {
       const token = sign({ id: owner.id, username, role: 'owner', needsPin: true }, '1h');
